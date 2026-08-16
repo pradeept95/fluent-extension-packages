@@ -5,15 +5,15 @@
   "dependencies": {
     "@prt-ts/react-control-flow": "latest",
     "@prt-ts/types": "latest",
-    "roosterjs-content-model-api": "9.7.0",
-    "roosterjs-content-model-core": "9.7.0",
-    "roosterjs-content-model-plugins": "9.7.0",
-    "roosterjs-content-model-types": "9.7.0",
+    "roosterjs-content-model-api": "9.57.0",
+    "roosterjs-content-model-core": "9.57.0",
+    "roosterjs-content-model-plugins": "9.57.0",
+    "roosterjs-content-model-types": "9.57.0",
     "react-dropzone": ">=14.0.0"
   },
   "peerDependencies": {
-    "@fluentui/react-components": ">=9.66.2",
-    "@fluentui/react-icons": ">=2.0.260",
+    "@fluentui/react-components": ">=9.74.6",
+    "@fluentui/react-icons": ">=2.0.337",
     "react": ">=17.0.0",
     "react-dom": ">=17.0.0"
   },

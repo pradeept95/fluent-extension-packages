@@ -8,9 +8,9 @@
     "react-quill": ">=2.0.0"
   },
   "peerDependencies": {
-    "@fluentui/react-components": ">=9.66.2",
-    "@fluentui/react-icons": ">=2.0.260",
-    "@fluentui/react-datepicker-compat": ">=0.4.32",
+    "@fluentui/react-components": ">=9.74.6",
+    "@fluentui/react-icons": ">=2.0.337",
+    "@fluentui/react-datepicker-compat": ">=0.6.36",
     "react": ">=17.0.0",
     "react-dom": ">=17.0.0"
   },
