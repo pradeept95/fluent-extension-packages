@@ -9,13 +9,16 @@ import {
   InfoLabelProps,
   makeStyles,
   mergeClasses,
-  shorthands,
   tokens,
   useArrowNavigationGroup,
 } from '@fluentui/react-components';
 import { ReactNode, forwardRef } from 'react';
 import { useFormContext } from '../Form';
 import { Controller, ControllerProps } from 'react-hook-form';
+import {
+  getAccessibleLabelText,
+  getVisibleFieldLabelText,
+} from './accessibility';
 
 export type CheckboxFieldProps = FieldProps &
   CheckboxProps &
@@ -43,6 +46,14 @@ export const CheckboxField = forwardRef<HTMLInputElement, CheckboxFieldProps>(
         rules={rules}
         render={({ field, fieldState }) => {
           const { onChange, onBlur, value, ref } = field;
+          const fieldLabelText = getVisibleFieldLabelText(
+            infoLabelProps.label,
+            fieldProps.label
+          );
+          const checkboxLabel =
+            checkboxProps.label ??
+            (value ? rest.checkedLabel : rest.uncheckedLabel) ??
+            fieldLabelText;
 
           const handleOnChange = (
             ev: React.ChangeEvent<HTMLInputElement>,
@@ -61,15 +72,17 @@ export const CheckboxField = forwardRef<HTMLInputElement, CheckboxFieldProps>(
             <Field
               {...fieldProps}
               label={
-                {
-                  children: (_: unknown, props: LabelProps) => (
-                    <InfoLabel
-                      weight="semibold"
-                      {...props}
-                      {...infoLabelProps}
-                    />
-                  ),
-                } as unknown as InfoLabelProps
+                fieldLabelText
+                  ? ({
+                      children: (_: unknown, props: LabelProps) => (
+                        <InfoLabel
+                          weight="semibold"
+                          {...props}
+                          {...infoLabelProps}
+                        />
+                      ),
+                    } as unknown as InfoLabelProps)
+                  : undefined
               }
               validationState={fieldState.invalid ? 'error' : undefined}
               validationMessage={fieldState.error?.message}
@@ -82,7 +95,13 @@ export const CheckboxField = forwardRef<HTMLInputElement, CheckboxFieldProps>(
                 onChange={handleOnChange}
                 onBlur={handleOnBlur}
                 checked={value || false}
-                label={value ? rest.checkedLabel : rest.uncheckedLabel}
+                label={checkboxLabel}
+                aria-label={
+                  checkboxProps['aria-label'] ||
+                  getAccessibleLabelText(checkboxLabel) ||
+                  fieldLabelText ||
+                  name
+                }
                 required={false}
               />
             </Field>
@@ -190,6 +209,11 @@ export const CheckboxGroupField = forwardRef<
         rules={rules}
         render={({ field, fieldState }) => {
           const { onChange, onBlur, value, ref } = field;
+          const visibleGroupLabelText = getVisibleFieldLabelText(
+            infoLabelProps.label,
+            fieldProps.label
+          );
+          const groupLabelText = visibleGroupLabelText ?? name;
           const selectedValues = (value || [])?.map(
             (v: CheckboxChoiceOption) => v.value
           );
@@ -217,15 +241,17 @@ export const CheckboxGroupField = forwardRef<
             <Field
               {...fieldProps}
               label={
-                {
-                  children: (_: unknown, props: LabelProps) => (
-                    <InfoLabel
-                      weight="semibold"
-                      {...props}
-                      {...infoLabelProps}
-                    />
-                  ),
-                } as unknown as InfoLabelProps
+                visibleGroupLabelText
+                  ? ({
+                      children: (_: unknown, props: LabelProps) => (
+                        <InfoLabel
+                          weight="semibold"
+                          {...props}
+                          {...infoLabelProps}
+                        />
+                      ),
+                    } as unknown as InfoLabelProps)
+                  : undefined
               }
               validationState={fieldState.invalid ? 'error' : undefined}
               validationMessage={fieldState.error?.message}
@@ -239,6 +265,11 @@ export const CheckboxGroupField = forwardRef<
               >
                 {(options || []).map((option) => {
                   const { checkboxProps, ...optionRest } = option;
+                  const optionAriaLabel =
+                    checkboxProps?.['aria-label'] ||
+                    getAccessibleLabelText(checkboxProps?.label) ||
+                    getAccessibleLabelText(option.label) ||
+                    groupLabelText;
                   return (
                     <Checkbox
                       {...checkboxProps}
@@ -249,6 +280,7 @@ export const CheckboxGroupField = forwardRef<
                       }
                       onBlur={handleOnBlur}
                       checked={(selectedValues || []).includes(option.value)}
+                      aria-label={optionAriaLabel}
                       /* eslint-disable-next-line*/
                       label={{
                         className: styles.checkboxLabel,

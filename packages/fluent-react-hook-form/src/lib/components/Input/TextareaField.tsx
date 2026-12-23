@@ -12,6 +12,7 @@ import {
 import { forwardRef } from 'react';
 import { useFormContext } from '../Form';
 import { Controller, ControllerProps } from 'react-hook-form';
+import { getControlAriaLabel, getVisibleFieldLabelText } from './accessibility';
 
 export type TextareaFieldProps = FieldProps &
   TextareaProps &
@@ -46,6 +47,16 @@ export const TextareaField = forwardRef<
       rules={rules}
       render={({ field, fieldState }) => {
         const { onChange, onBlur, value, ref } = field;
+        const fieldLabelText = getVisibleFieldLabelText(
+          infoLabelProps.label,
+          fieldProps.label
+        );
+        const textareaAriaLabel = getControlAriaLabel({
+          explicitAriaLabel: textareaProps['aria-label'],
+          visibleFieldLabel: fieldLabelText,
+          placeholder: textareaProps.placeholder,
+          name,
+        });
 
         const handleOnChange = (
           ev: React.ChangeEvent<HTMLTextAreaElement>,
@@ -64,11 +75,17 @@ export const TextareaField = forwardRef<
           <Field
             {...fieldProps}
             label={
-              {
-                children: (_: unknown, props: LabelProps) => (
-                  <InfoLabel weight="semibold" {...props} {...infoLabelProps} />
-                ),
-              } as unknown as InfoLabelProps
+              fieldLabelText
+                ? ({
+                    children: (_: unknown, props: LabelProps) => (
+                      <InfoLabel
+                        weight="semibold"
+                        {...props}
+                        {...infoLabelProps}
+                      />
+                    ),
+                  } as unknown as InfoLabelProps)
+                : undefined
             }
             validationState={fieldState.invalid ? 'error' : undefined}
             validationMessage={fieldState.error?.message}
@@ -81,6 +98,7 @@ export const TextareaField = forwardRef<
               onChange={handleOnChange}
               onBlur={handleOnBlur}
               value={value || ''}
+              aria-label={textareaAriaLabel}
               required={false}
               textarea={{
                 className: styles.textarea,

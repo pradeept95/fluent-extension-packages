@@ -15,6 +15,7 @@ import {
   PeopleInputRef,
 } from '@prt-ts/fluent-input-extensions';
 import { useFormContext } from '../Form';
+import { getControlAriaLabel, getVisibleFieldLabelText } from './accessibility';
 
 export type PeoplePickerProps = Omit<PeopleInputProps, 'value'> &
   InfoLabelProps &
@@ -55,27 +56,39 @@ export const PeoplePickerField = React.forwardRef<
       rules={rules}
       render={({ field, fieldState }) => {
         const { value, onChange, onBlur, ref: fieldRef } = field;
+        const fieldLabelText = getVisibleFieldLabelText(
+          label,
+          fieldsProps.label
+        );
+        const peoplePickerAriaLabel = getControlAriaLabel({
+          explicitAriaLabel: peoplePickerProps['aria-label'],
+          visibleFieldLabel: fieldLabelText,
+          placeholder: peoplePickerProps.placeholder,
+          name,
+        });
         return (
           <Field
             {...fieldsProps}
             label={
-              {
-                children: (_: unknown, props: LabelProps) => (
-                  <InfoLabel
-                    weight="semibold"
-                    {...infoLabelProps}
-                    {...props}
-                    htmlFor={inputId}
-                    style={{
-                      marginBottom: tokens.spacingVerticalXXS,
-                      paddingBottom: tokens.spacingVerticalXXS,
-                      paddingTop: tokens.spacingVerticalXXS,
-                    }}
-                  >
-                    {label as unknown as string}
-                  </InfoLabel>
-                ),
-              } as LabelProps
+              fieldLabelText
+                ? ({
+                    children: (_: unknown, props: LabelProps) => (
+                      <InfoLabel
+                        weight="semibold"
+                        {...infoLabelProps}
+                        {...props}
+                        htmlFor={inputId}
+                        style={{
+                          marginBottom: tokens.spacingVerticalXXS,
+                          paddingBottom: tokens.spacingVerticalXXS,
+                          paddingTop: tokens.spacingVerticalXXS,
+                        }}
+                      >
+                        {fieldLabelText}
+                      </InfoLabel>
+                    ),
+                  } as LabelProps)
+                : undefined
             }
             validationState={fieldState.invalid ? 'error' : undefined}
             validationMessage={fieldState.error?.message}
@@ -97,6 +110,7 @@ export const PeoplePickerField = React.forwardRef<
               ref={ref || fieldRef}
               style={style}
               className={className}
+              aria-label={peoplePickerAriaLabel}
             />
           </Field>
         );

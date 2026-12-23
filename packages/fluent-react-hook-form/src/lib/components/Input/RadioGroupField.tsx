@@ -11,11 +11,40 @@ import {
   InfoLabel,
   InfoLabelProps,
   RadioOnChangeData,
+  makeStyles,
+  mergeClasses,
+  tokens,
 } from '@fluentui/react-components';
 import { ReactNode, forwardRef } from 'react';
 import { useFormContext } from '../Form';
 import { Controller, ControllerProps } from 'react-hook-form';
 import { ChoiceOption } from '@prt-ts/types';
+import {
+  getAccessibleLabelText,
+  getVisibleFieldLabelText,
+} from './accessibility';
+
+const useRadioStyles = makeStyles({
+  root: {
+    flexWrap: 'wrap',
+  },
+  disabledOptionCursor: {
+    cursor: 'not-allowed',
+    '& .fui-Radio__input': {
+      cursor: 'not-allowed',
+    },
+    '& .fui-Radio__label': {
+      cursor: 'not-allowed',
+    },
+    '& .fui-Radio__indicator': {
+      cursor: 'not-allowed',
+    },
+  },
+  disabledOptionContrast: {
+    '--colorNeutralForegroundDisabled': tokens.colorNeutralForeground4,
+    '--colorNeutralStrokeDisabled': tokens.colorNeutralStrokeAccessible,
+  },
+});
 
 export type RadioChoiceOption = {
   radioProps?: Partial<RadioProps> | undefined;
@@ -32,6 +61,7 @@ export type RadioGroupFieldProps = FieldProps &
 export const RadioGroupField = forwardRef<HTMLDivElement, RadioGroupFieldProps>(
   ({ name, options, rules, required, ...rest }, radioGroupRef) => {
     const labelId = useId('radio-input');
+    const styles = useRadioStyles();
     const {
       form: { control },
     } = useFormContext();
@@ -49,6 +79,17 @@ export const RadioGroupField = forwardRef<HTMLDivElement, RadioGroupFieldProps>(
         rules={rules}
         render={({ field, fieldState }) => {
           const { onChange, onBlur, value, ref } = field;
+          const visibleGroupLabelText = getVisibleFieldLabelText(
+            infoLabelProps.label,
+            fieldProps.label
+          );
+          const groupLabelText = visibleGroupLabelText ?? name;
+          const ariaLabelledBy = visibleGroupLabelText
+            ? labelId
+            : radioGroupProps['aria-labelledby'];
+          const ariaLabel =
+            radioGroupProps['aria-label'] ||
+            (ariaLabelledBy ? undefined : groupLabelText);
 
           const handleOnChange: RadioGroupProps['onChange'] = (
             ev: React.FormEvent<HTMLDivElement>,
@@ -76,15 +117,18 @@ export const RadioGroupField = forwardRef<HTMLDivElement, RadioGroupFieldProps>(
             <Field
               {...fieldProps}
               label={
-                {
-                  children: (_: unknown, props: LabelProps) => (
-                    <InfoLabel
-                      weight="semibold"
-                      {...props}
-                      {...infoLabelProps}
-                    />
-                  ),
-                } as unknown as InfoLabelProps
+                visibleGroupLabelText
+                  ? ({
+                      children: (_: unknown, props: LabelProps) => (
+                        <InfoLabel
+                          weight="semibold"
+                          {...props}
+                          {...infoLabelProps}
+                          id={labelId}
+                        />
+                      ),
+                    } as unknown as InfoLabelProps)
+                  : undefined
               }
               validationState={fieldState.invalid ? 'error' : undefined}
               validationMessage={fieldState.error?.message}
@@ -96,25 +140,42 @@ export const RadioGroupField = forwardRef<HTMLDivElement, RadioGroupFieldProps>(
                 onBlur={handleOnBlur}
                 value={`${value?.value}` || ''}
                 onChange={handleOnChange}
-                aria-labelledby={labelId}
+                aria-labelledby={ariaLabelledBy}
+                aria-label={ariaLabel}
                 required={false}
-                style={{
-                  flexWrap: 'wrap',
-                }}
+                className={mergeClasses(styles.root, radioGroupProps.className)}
               >
                 {(options || []).map(
                   (
                     { radioProps = {}, ...option }: RadioChoiceOption,
                     index: number
-                  ) => (
-                    <Radio
-                      key={`${option.value}-${index}`}
-                      value={`${option.value}`}
-                      /*eslint-disable-next-line*/
-                      label={<>{option.label}</>}
-                      {...radioProps}
-                    />
-                  )
+                  ) => {
+                    const isDisabled =
+                      !!radioGroupProps.disabled || !!radioProps.disabled;
+                    const optionAriaLabel =
+                      radioProps['aria-label'] ||
+                      getAccessibleLabelText(radioProps.label) ||
+                      getAccessibleLabelText(option.label) ||
+                      groupLabelText;
+
+                    return (
+                      <Radio
+                        key={`${option.value}-${index}`}
+                        value={`${option.value}`}
+                        /*eslint-disable-next-line*/
+                        label={{
+                          children: option.label,
+                        }}
+                        aria-label={optionAriaLabel}
+                        className={mergeClasses(
+                          radioProps.className,
+                          isDisabled && styles.disabledOptionCursor,
+                          isDisabled && styles.disabledOptionContrast
+                        )}
+                        {...radioProps}
+                      />
+                    );
+                  }
                 )}
               </RadioGroup>
             </Field>
@@ -136,6 +197,7 @@ export type RadioFieldProps = FieldProps &
 
 export const RadioField = forwardRef<HTMLInputElement, RadioFieldProps>(
   ({ name, value, radioLabel, rules, required, ...rest }, radioRef) => {
+    const styles = useRadioStyles();
     const {
       form: { control },
     } = useFormContext();
@@ -151,6 +213,10 @@ export const RadioField = forwardRef<HTMLInputElement, RadioFieldProps>(
         rules={rules}
         render={({ field, fieldState }) => {
           const { onChange, onBlur, value, ref } = field;
+          const fieldLabelText = getVisibleFieldLabelText(
+            infoLabelProps.label,
+            fieldProps.label
+          );
 
           const handleOnChange = (
             ev: React.ChangeEvent<HTMLInputElement>,
@@ -169,15 +235,17 @@ export const RadioField = forwardRef<HTMLInputElement, RadioFieldProps>(
             <Field
               {...fieldProps}
               label={
-                {
-                  children: (_: unknown, props: LabelProps) => (
-                    <InfoLabel
-                      weight="semibold"
-                      {...props}
-                      {...infoLabelProps}
-                    />
-                  ),
-                } as unknown as InfoLabelProps
+                fieldLabelText
+                  ? ({
+                      children: (_: unknown, props: LabelProps) => (
+                        <InfoLabel
+                          weight="semibold"
+                          {...props}
+                          {...infoLabelProps}
+                        />
+                      ),
+                    } as unknown as InfoLabelProps)
+                  : undefined
               }
               validationState={fieldState.invalid ? 'error' : undefined}
               validationMessage={fieldState.error?.message}
@@ -192,6 +260,10 @@ export const RadioField = forwardRef<HTMLInputElement, RadioFieldProps>(
                 onBlur={handleOnBlur}
                 /* eslint-disable-next-line */
                 label={<>{radioLabel || `${value}`}</>}
+                className={mergeClasses(
+                  radioProps.className,
+                  radioProps.disabled && styles.disabledOptionCursor
+                )}
                 required={false}
               />
             </Field>

@@ -18,6 +18,7 @@ import { useFormContext } from '../Form';
 import { Controller, ControllerProps } from 'react-hook-form';
 import { Show } from '@prt-ts/react-control-flow';
 import { ChoiceOption } from '@prt-ts/types';
+import { getControlAriaLabel, getVisibleFieldLabelText } from './accessibility';
 
 export type DropdownChoiceOption = {
   optionProps?: Partial<OptionProps> | undefined;
@@ -110,6 +111,16 @@ export const DropdownField = forwardRef<HTMLButtonElement, DropdownFieldProps>(
         rules={rules}
         render={({ field, fieldState }) => {
           const { onChange, onBlur, value, ref } = field;
+          const fieldLabelText = getVisibleFieldLabelText(
+            infoLabelProps.label,
+            fieldProps.label
+          );
+          const dropdownAriaLabel = getControlAriaLabel({
+            explicitAriaLabel: dropdownProps['aria-label'],
+            visibleFieldLabel: fieldLabelText,
+            placeholder: dropdownProps.placeholder,
+            name,
+          });
 
           const displayValue =
             (value as OptionOnly[])?.map((v) => v.label)?.join(', ') || '';
@@ -144,16 +155,18 @@ export const DropdownField = forwardRef<HTMLButtonElement, DropdownFieldProps>(
             <Field
               {...fieldProps}
               label={
-                {
-                  children: (_: unknown, props: LabelProps) => (
-                    <InfoLabel
-                      weight="semibold"
-                      {...props}
-                      {...infoLabelProps}
-                      htmlFor={dropdownId}
-                    />
-                  ),
-                } as unknown as InfoLabelProps
+                fieldLabelText
+                  ? ({
+                      children: (_: unknown, props: LabelProps) => (
+                        <InfoLabel
+                          weight="semibold"
+                          {...props}
+                          {...infoLabelProps}
+                          htmlFor={dropdownId}
+                        />
+                      ),
+                    } as unknown as InfoLabelProps)
+                  : undefined
               }
               validationState={fieldState.invalid ? 'error' : undefined}
               validationMessage={fieldState.error?.message}
@@ -172,6 +185,7 @@ export const DropdownField = forwardRef<HTMLButtonElement, DropdownFieldProps>(
                 selectedOptions={selectedOptions}
                 onOptionSelect={handleOnChange}
                 onBlur={handleOnBlur}
+                aria-label={dropdownAriaLabel}
               >
                 <Show when={!readOnly}>{dropdownOptions}</Show>
               </Dropdown>

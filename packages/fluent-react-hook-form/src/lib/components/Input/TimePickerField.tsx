@@ -18,6 +18,7 @@ import {
   TimePickerProps,
   formatDateToTimeString,
 } from '@fluentui/react-timepicker-compat';
+import { getControlAriaLabel, getVisibleFieldLabelText } from './accessibility';
 
 export type TimePickerFieldProps = FieldProps &
   InfoLabelProps & {
@@ -78,16 +79,32 @@ export const TimePickerField = forwardRef<
       rules={rules}
       render={({ field, fieldState }) => {
         const { value = null, ref } = field;
+        const fieldLabelText = getVisibleFieldLabelText(
+          infoLabelProps.label,
+          fieldProps.label
+        );
+        const timePickerAriaLabel = getControlAriaLabel({
+          explicitAriaLabel: timePickerProps['aria-label'],
+          visibleFieldLabel: fieldLabelText,
+          placeholder: timePickerProps.placeholder,
+          name,
+        });
 
         return (
           <Field
             {...fieldProps}
             label={
-              {
-                children: (_: unknown, props: LabelProps) => (
-                  <InfoLabel weight="semibold" {...props} {...infoLabelProps} />
-                ),
-              } as unknown as InfoLabelProps
+              fieldLabelText
+                ? ({
+                    children: (_: unknown, props: LabelProps) => (
+                      <InfoLabel
+                        weight="semibold"
+                        {...props}
+                        {...infoLabelProps}
+                      />
+                    ),
+                  } as unknown as InfoLabelProps)
+                : undefined
             }
             validationState={fieldState.invalid ? 'error' : undefined}
             validationMessage={fieldState.error?.message}
@@ -112,6 +129,7 @@ export const TimePickerField = forwardRef<
                   }}
                   {...fieldProps}
                   ref={inputRef || ref}
+                  aria-label={timePickerAriaLabel}
                 />
               </div>
             )}
@@ -191,15 +209,37 @@ export const DateTimePickerField = forwardRef<
       rules={rules}
       render={({ field, fieldState }) => {
         const { value, ref } = field;
+        const fieldLabelText = getVisibleFieldLabelText(
+          infoLabelProps.label,
+          fieldProps.label
+        );
+        const datePickerAriaLabel = getControlAriaLabel({
+          explicitAriaLabel: datePickerProps['aria-label'],
+          visibleFieldLabel: fieldLabelText,
+          placeholder: datePickerProps.placeholder,
+          name: `${name}-date`,
+        });
+        const timePickerAriaLabel = getControlAriaLabel({
+          explicitAriaLabel: timePickerProps['aria-label'],
+          visibleFieldLabel: fieldLabelText,
+          placeholder: timePickerProps.placeholder,
+          name: `${name}-time`,
+        });
         return (
           <Field
             {...fieldProps}
             label={
-              {
-                children: (_: unknown, props: LabelProps) => (
-                  <InfoLabel weight="semibold" {...props} {...infoLabelProps} />
-                ),
-              } as unknown as InfoLabelProps
+              fieldLabelText
+                ? ({
+                    children: (_: unknown, props: LabelProps) => (
+                      <InfoLabel
+                        weight="semibold"
+                        {...props}
+                        {...infoLabelProps}
+                      />
+                    ),
+                  } as unknown as InfoLabelProps)
+                : undefined
             }
             validationState={fieldState.invalid ? 'error' : undefined}
             validationMessage={fieldState.error?.message}
@@ -218,6 +258,7 @@ export const DateTimePickerField = forwardRef<
                   )}
                   {...fieldProps}
                   ref={inputRef || ref}
+                  aria-label={datePickerAriaLabel}
                 />
                 <TimePicker
                   placeholder="Select a time..."
@@ -234,6 +275,7 @@ export const DateTimePickerField = forwardRef<
                     className: styles.timePickerInputClass,
                   }}
                   {...fieldProps}
+                  aria-label={timePickerAriaLabel}
                 />
               </div>
             )}

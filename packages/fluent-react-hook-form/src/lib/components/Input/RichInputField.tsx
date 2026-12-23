@@ -12,6 +12,7 @@ import {
   FluentEditor,
   FluentEditorProps,
 } from '@prt-ts/fluent-input-extensions';
+import { getControlAriaLabel, getVisibleFieldLabelText } from './accessibility';
 
 export type RichInputFieldProps = FieldProps &
   FluentEditorProps &
@@ -36,20 +37,32 @@ export const RichInputField = forwardRef<HTMLDivElement, RichInputFieldProps>(
         rules={rules}
         render={({ field, fieldState }) => {
           const { onChange, onBlur, value, ref } = field;
+          const fieldLabelText = getVisibleFieldLabelText(
+            infoLabelProps.label,
+            fieldProps.label
+          );
+          const editorAriaLabel = getControlAriaLabel({
+            explicitAriaLabel: fluentEditorProps['aria-label'],
+            visibleFieldLabel: fieldLabelText,
+            placeholder: fluentEditorProps.placeholder,
+            name,
+          });
 
           return (
             <Field
               {...fieldProps}
               label={
-                {
-                  children: (_: unknown, props: LabelProps) => (
-                    <InfoLabel
-                      weight="semibold"
-                      {...props}
-                      {...infoLabelProps}
-                    />
-                  ),
-                } as unknown as InfoLabelProps
+                fieldLabelText
+                  ? ({
+                      children: (_: unknown, props: LabelProps) => (
+                        <InfoLabel
+                          weight="semibold"
+                          {...props}
+                          {...infoLabelProps}
+                        />
+                      ),
+                    } as unknown as InfoLabelProps)
+                  : undefined
               }
               validationState={fieldState.invalid ? 'error' : undefined}
               validationMessage={fieldState.error?.message}
@@ -68,6 +81,7 @@ export const RichInputField = forwardRef<HTMLDivElement, RichInputFieldProps>(
                   {...fieldProps}
                   style={style}
                   className={className}
+                  aria-label={editorAriaLabel}
                 />
               )}
             </Field>
@@ -98,20 +112,32 @@ export const RichViewerField = forwardRef<HTMLDivElement, RichInputFieldProps>(
         rules={rules}
         render={({ field, fieldState }) => {
           const { value, onBlur, ref } = field;
+          const fieldLabelText = getVisibleFieldLabelText(
+            infoLabelProps.label,
+            fieldProps.label
+          );
+          const editorAriaLabel = getControlAriaLabel({
+            explicitAriaLabel: fluentEditorProps['aria-label'],
+            visibleFieldLabel: fieldLabelText,
+            placeholder: fluentEditorProps.placeholder,
+            name,
+          });
 
           return (
             <Field
               {...fieldProps}
               label={
-                {
-                  children: (_: unknown, props: LabelProps) => (
-                    <InfoLabel
-                      weight="semibold"
-                      {...props}
-                      {...infoLabelProps}
-                    />
-                  ),
-                } as unknown as InfoLabelProps
+                fieldLabelText
+                  ? ({
+                      children: (_: unknown, props: LabelProps) => (
+                        <InfoLabel
+                          weight="semibold"
+                          {...props}
+                          {...infoLabelProps}
+                        />
+                      ),
+                    } as unknown as InfoLabelProps)
+                  : undefined
               }
               validationState={fieldState.invalid ? 'error' : undefined}
               validationMessage={fieldState.error?.message}
@@ -127,6 +153,7 @@ export const RichViewerField = forwardRef<HTMLDivElement, RichInputFieldProps>(
                   // make it readonly
                   readOnly={true}
                   showRibbon={false}
+                  aria-label={editorAriaLabel}
                 />
               )}
             </Field>

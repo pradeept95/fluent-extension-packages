@@ -17,6 +17,7 @@ import {
   TagInputProps,
   TagInputRef,
 } from '@prt-ts/fluent-input-extensions';
+import { getControlAriaLabel, getVisibleFieldLabelText } from './accessibility';
 
 export type TagPickerFieldProps = CommonFieldInfoLabelProps &
   TagPickerInputProps & {
@@ -92,31 +93,44 @@ export const TagPickerField = forwardRef<TagInputRef, TagPickerFieldProps>(
         rules={rules}
         render={({ field, fieldState }) => {
           const { onChange, onBlur, value = [], ref } = field;
+          const fieldLabelText = getVisibleFieldLabelText(
+            infoLabelProps.label,
+            fieldProps.label
+          );
+          const tagInputAriaLabel = getControlAriaLabel({
+            explicitAriaLabel: inputProps['aria-label'],
+            visibleFieldLabel: fieldLabelText,
+            placeholder: inputProps.placeholder,
+            name,
+          });
 
           return (
             <Field
               {...fieldProps}
               label={
-                {
-                  children: (_: unknown, props: LabelProps) => (
-                    <InfoLabel
-                      {...props}
-                      {...infoLabelProps}
-                      htmlFor={fieldId}
-                      weight="semibold"
-                    />
-                  ),
-                } as LabelProps
+                fieldLabelText
+                  ? ({
+                      children: (_: unknown, props: LabelProps) => (
+                        <InfoLabel
+                          {...props}
+                          {...infoLabelProps}
+                          htmlFor={fieldId}
+                          weight="semibold"
+                        />
+                      ),
+                    } as LabelProps)
+                  : undefined
               }
               validationState={fieldState.invalid ? 'error' : undefined}
               validationMessage={fieldState.error?.message}
             >
               <TagInput
                 {...inputProps}
+                id={inputProps.id || fieldId}
                 value={value || []}
                 onTagSelect={(tags) => {
                   onChange(tags);
-                  if(props.onTagSelect) {
+                  if (props.onTagSelect) {
                     props.onTagSelect(tags);
                   }
                 }}
@@ -125,6 +139,7 @@ export const TagPickerField = forwardRef<TagInputRef, TagPickerFieldProps>(
                 freeform={props.freeform}
                 multiselect={props.multiselect}
                 ref={inputRef || ref}
+                aria-label={tagInputAriaLabel}
               />
             </Field>
           );
