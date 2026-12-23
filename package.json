@@ -131,6 +131,9 @@
     },
     "react-virtual": {
       "react": "$react"
+    },
+    "@nx/rollup": {
+      "rollup": "4.18.0"
     }
   }
 }
