@@ -13,7 +13,8 @@
   },
   "peerDependencies": {
     "@microsoft/sp-webpart-base": "1.24.2",
-    "@microsoft/sp-core-library": "1.24.2"
+    "@microsoft/sp-core-library": "1.24.2",
+    "react": ">=17.0.1"
   },
   "publishConfig": {
     "access": "public"

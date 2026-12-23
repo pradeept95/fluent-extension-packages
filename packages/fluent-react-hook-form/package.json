@@ -9,7 +9,8 @@
     "@fluentui/react-timepicker-compat": ">=0.4.44",
     "@fluentui/react-calendar-compat": ">=0.4.9",
     "@prt-ts/fluent-input-extensions": "latest",
-    "@prt-ts/react-control-flow": "latest"
+    "@prt-ts/react-control-flow": "latest",
+    "@prt-ts/types": "latest"
   },
   "peerDependencies": {
     "@fluentui/react-components": ">=9.75.3",
