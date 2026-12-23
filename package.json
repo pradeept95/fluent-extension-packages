@@ -5,7 +5,8 @@
   "scripts": {
     "build": "npx nx run examples:build",
     "serve": "npx nx run example:serve",
-    "dev": "npx nx run examples:serve"
+    "dev": "npx nx run examples:serve",
+    "postinstall": "node tools/scripts/patch-nx-dts.js"
   },
   "private": true,
   "devDependencies": {
