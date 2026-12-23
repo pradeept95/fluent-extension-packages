@@ -12,8 +12,8 @@
     "react-dropzone": ">=14.0.0"
   },
   "peerDependencies": {
-    "@fluentui/react-components": ">=9.74.6",
-    "@fluentui/react-icons": ">=2.0.337",
+    "@fluentui/react-components": ">=9.75.3",
+    "@fluentui/react-icons": ">=2.0.348",
     "react": ">=17.0.0",
     "react-dom": ">=17.0.0"
   },

@@ -2,7 +2,7 @@
   "name": "@prt-ts/fluent-theme",
   "version": "9.74.6-build-1.0",
   "peerDependencies": {
-    "@fluentui/react-components": ">=9.74.6",
+    "@fluentui/react-components": ">=9.75.3",
     "react": ">=17.0.0",
     "react-dom": ">=17.0.0"
   },
