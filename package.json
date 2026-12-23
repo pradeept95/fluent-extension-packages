@@ -91,7 +91,6 @@
     "react-hook-form": "7.51.2",
     "react-quill": "^2.0.0",
     "react-router-dom": "6.11.2",
-    "react-virtual": "^2.10.4",
     "roosterjs-content-model-api": "9.57.0",
     "roosterjs-content-model-core": "9.57.0",
     "roosterjs-content-model-plugins": "9.57.0",
@@ -128,9 +127,6 @@
   },
   "overrides": {
     "react-speech-kit": {
-      "react": "$react"
-    },
-    "react-virtual": {
       "react": "$react"
     },
     "rollup-plugin-typescript2": {

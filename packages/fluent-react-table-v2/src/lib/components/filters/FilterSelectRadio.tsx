@@ -1,7 +1,7 @@
 import { Input, Radio, RadioGroup, makeStyles, shorthands } from "@fluentui/react-components"
 import { Column, RowData, Table } from "@tanstack/react-table"
 import * as React from "react"
-import { useVirtual } from "react-virtual"
+import { useVirtualizer } from '@tanstack/react-virtual';
 
 const useRadioFilterStyles = makeStyles({
   searchInput: {
@@ -79,12 +79,14 @@ export const FilterSelectRadio = <TItem extends RowData>({
 
   const filterContainer = React.useRef<HTMLDivElement>(null);
 
-  const rowVirtualizer = useVirtual({
-    parentRef: filterContainer,
-    size: filterOptionsFiltered.length,
+  const rowVirtualizer = useVirtualizer({
+    count: filterOptionsFiltered.length,
+    getScrollElement: () => filterContainer.current,
+    estimateSize: () => 50,
     overscan: 15,
   });
-  const { virtualItems: virtualRows, totalSize } = rowVirtualizer;
+  const virtualRows = rowVirtualizer.getVirtualItems();
+  const totalSize = rowVirtualizer.getTotalSize();
 
   const paddingTop = virtualRows.length > 0 ? virtualRows?.[0]?.start || 0 : 0;
   const paddingBottom =

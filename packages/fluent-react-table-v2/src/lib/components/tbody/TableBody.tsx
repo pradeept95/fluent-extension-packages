@@ -1,7 +1,7 @@
 import { Row, RowData, Table } from '@tanstack/react-table';
 import { useTableBodyStyles } from './useTableBodyStyles';
 import { PinnedRow, TableRow } from './TableRow';
-import { useVirtual } from 'react-virtual';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { Checkbox, useFocusableGroup } from '@fluentui/react-components';
 import { For, Show } from "@prt-ts/react-control-flow";
 
@@ -31,12 +31,14 @@ export function TableBody<TItem extends RowData>(props: TableBodyProps<TItem>) {
         bottomRows = [];
     }
 
-    const rowVirtualizer = useVirtual({
-        parentRef: tableContainerRef,
-        size: rows.length,
+    const rowVirtualizer = useVirtualizer({
+        count: rows.length,
+        getScrollElement: () => tableContainerRef.current,
+        estimateSize: () => 50,
         overscan: 10,
     });
-    const { virtualItems: virtualRows, totalSize } = rowVirtualizer;
+    const virtualRows = rowVirtualizer.getVirtualItems();
+    const totalSize = rowVirtualizer.getTotalSize();
 
     const paddingTop = virtualRows.length > 0 ? virtualRows?.[0]?.start || 0 : 0;
     const paddingBottom =
